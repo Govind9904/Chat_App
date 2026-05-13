@@ -1,0 +1,997 @@
+<!doctype html>
+<html>
+  <head>
+    <title>NXON CHAT</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+      :root {
+        color-scheme: light;
+        --bg-1: #f1f4ff;
+        --bg-2: #fff7e7;
+        --ink: #141826;
+        --muted: #667085;
+        --panel: #ffffff;
+        --panel-2: #f6f7fb;
+        --brand: #1b6ca8;
+        --brand-2: #1da1a1;
+        --ring: rgba(27, 108, 168, 0.18);
+        --shadow: 0 18px 50px rgba(17, 24, 39, 0.12);
+        --radius-xl: 28px;
+        --radius-lg: 20px;
+        --radius-md: 14px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+        background: radial-gradient(
+            1200px 600px at 20% 10%,
+            var(--bg-1),
+            transparent 60%
+          ),
+          radial-gradient(
+            1000px 700px at 90% 20%,
+            var(--bg-2),
+            transparent 65%
+          ),
+          #f3f5ff;
+        color: var(--ink);
+        min-height: 100vh;
+      }
+
+      .app-shell {
+        height: 100vh;
+        display: flex;
+        align-items: stretch;
+        padding: 28px;
+        gap: 22px;
+      }
+
+      .sidebar {
+        width: 320px;
+        background: linear-gradient(180deg, #0e3c5c, #1b6ca8);
+        color: #fff;
+        padding: 22px;
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .sidebar-header {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .brand {
+        font-size: 20px;
+        font-weight: 700;
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        background: rgba(255, 255, 255, 0.18);
+        padding: 6px 10px;
+        border-radius: 999px;
+        width: fit-content;
+      }
+
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #4ade80;
+        box-shadow: 0 0 10px rgba(74, 222, 128, 0.7);
+      }
+
+      .search {
+        width: 100%;
+        padding: 10px 14px;
+        border-radius: 12px;
+        border: none;
+        outline: 2px solid transparent;
+        background: rgba(255, 255, 255, 0.18);
+        color: #fff;
+        transition: outline 0.2s ease;
+      }
+
+      .search::placeholder {
+        color: rgba(255, 255, 255, 0.7);
+      }
+
+      .search:focus {
+        outline: 2px solid rgba(255, 255, 255, 0.7);
+      }
+
+      .users {
+        flex: 1;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding-right: 4px;
+      }
+
+      .user {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.12);
+        cursor: pointer;
+        transition: transform 0.2s ease, background 0.2s ease;
+      }
+
+      .user:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: translateY(-1px);
+      }
+
+      .user.active {
+        background: rgba(255, 255, 255, 0.32);
+      }
+
+      .user.offline {
+        opacity: 0.7;
+      }
+
+      .user-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .user-name {
+        font-weight: 600;
+      }
+
+      .user-sub {
+        font-size: 12px;
+        opacity: 0.75;
+      }
+
+      .badge {
+        background: #ffb020;
+        color: #1a1a1a;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 4px 8px;
+        border-radius: 999px;
+        display: none;
+      }
+
+      .badge.show {
+        display: inline-flex;
+      }
+
+      .chat {
+        flex: 1;
+        background: var(--panel);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .chat-header {
+        padding: 22px 26px 16px;
+        background: linear-gradient(90deg, #f8f9ff, #f6fbff);
+        border-bottom: 1px solid #eef0f6;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .chat-title {
+        font-size: 20px;
+        font-weight: 700;
+      }
+
+      .chat-status {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .chat-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .clear-btn {
+        border: 1px solid #f1c0c0;
+        background: #fff5f5;
+        color: #b91c1c;
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: box-shadow 0.2s ease, border 0.2s ease;
+      }
+
+      .clear-btn:hover {
+        border-color: #f5a3a3;
+        box-shadow: 0 8px 18px rgba(185, 28, 28, 0.12);
+      }
+
+      .messages {
+        flex: 1;
+        padding: 20px 26px;
+        overflow-y: auto;
+        background: var(--panel-2);
+        scrollbar-width: thin;
+        scrollbar-color: rgba(27, 108, 168, 0.35) transparent;
+      }
+
+      .messages::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .messages::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .messages::-webkit-scrollbar-thumb {
+        background: rgba(27, 108, 168, 0.35);
+        border-radius: 999px;
+      }
+
+      .empty-state {
+        text-align: center;
+        color: var(--muted);
+        margin-top: 40px;
+        font-size: 14px;
+      }
+
+      .message {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        background: #fff;
+        padding: 12px 14px;
+        margin-bottom: 12px;
+        border-radius: 18px;
+        width: fit-content;
+        max-width: 70%;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+        animation: pop 0.18s ease;
+      }
+
+      .message .time {
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .me {
+        background: #def6f0;
+        margin-left: auto;
+      }
+
+      .chat-input {
+        display: flex;
+        gap: 12px;
+        padding: 16px 22px 20px;
+        background: #fff;
+        border-top: 1px solid #eef0f6;
+      }
+
+      .chat-input input {
+        flex: 1;
+        padding: 12px 16px;
+        border: 1px solid #e1e5ee;
+        border-radius: 999px;
+        outline: none;
+        font-size: 14px;
+        transition: box-shadow 0.2s ease, border 0.2s ease;
+      }
+
+      .chat-input input:focus {
+        border-color: var(--brand);
+        box-shadow: 0 0 0 4px var(--ring);
+      }
+
+      .chat-input button {
+        padding: 12px 20px;
+        background: linear-gradient(135deg, var(--brand), var(--brand-2));
+        color: #fff;
+        border: none;
+        border-radius: 999px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .chat-input button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 20px rgba(27, 108, 168, 0.3);
+      }
+
+      .toast-stack {
+        position: fixed;
+        right: 22px;
+        bottom: 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        z-index: 20;
+      }
+
+      .toast {
+        background: #111827;
+        color: #fff;
+        padding: 12px 16px;
+        border-radius: 14px;
+        min-width: 220px;
+        box-shadow: 0 10px 22px rgba(0, 0, 0, 0.2);
+        animation: toast-in 0.2s ease;
+      }
+
+      @keyframes pop {
+        from {
+          transform: scale(0.98);
+          opacity: 0.7;
+        }
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      @keyframes toast-in {
+        from {
+          transform: translateY(8px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      @media (max-width: 980px) {
+        .app-shell {
+          flex-direction: column;
+          height: auto;
+          min-height: 100vh;
+        }
+
+        .sidebar {
+          width: 100%;
+        }
+
+        .chat {
+          min-height: 60vh;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <div class="brand">Chat App</div>
+          <div class="status-pill" id="connPill">
+            <span class="status-dot" id="connDot"></span>
+            <span id="connText">Connecting...</span>
+          </div>
+        </div>
+        <input class="search" id="searchInput" placeholder="Search chats" />
+        <div class="users" id="users"></div>
+      </aside>
+
+      <section class="chat">
+        <div class="chat-header">
+          <div>
+            <div class="chat-title" id="chatTitle">Select a chat</div>
+            <div class="chat-status" id="chatStatus">No conversation yet</div>
+          </div>
+          <div class="chat-actions">
+            <button class="clear-btn" id="clearBtn" type="button">
+              Clear Chat
+            </button>
+          </div>
+        </div>
+
+        <div id="messages" class="messages">
+          <div class="empty-state">Pick a chat to load history.</div>
+        </div>
+
+        <div class="chat-input">
+          <input id="msgInput" placeholder="Type a message..." />
+          <button onclick="sendMessage()">Send</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="toast-stack" id="toastStack"></div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+      const socket = io();
+
+      const storagePrefix = "chatapp:";
+      const usernameKey = `${storagePrefix}username`;
+      const lastPeerKey = `${storagePrefix}last-peer`;
+      const draftKey = `${storagePrefix}draft`;
+      const knownKey = `${storagePrefix}known-users`;
+
+      function loadUsername() {
+        const saved = localStorage.getItem(usernameKey);
+        if (saved && saved.trim()) return saved.trim();
+        let name = prompt("Enter your name");
+        name = (name || "").trim();
+        if (!name) {
+          name = `User${Math.floor(1000 + Math.random() * 9000)}`;
+        }
+        localStorage.setItem(usernameKey, name);
+        return name;
+      }
+
+      let username = loadUsername();
+
+      let myId = null;
+      let selectedUser = null;
+      const userNodes = new Map();
+      const unreadCounts = new Map();
+      const knownUsers = new Map();
+      let onlineNames = new Set();
+      const pendingToasts = [];
+      let unseenCount = 0;
+
+      const usersDiv = document.getElementById("users");
+      const messagesDiv = document.getElementById("messages");
+      const chatTitle = document.getElementById("chatTitle");
+      const chatStatus = document.getElementById("chatStatus");
+      const msgInput = document.getElementById("msgInput");
+      const toastStack = document.getElementById("toastStack");
+      const searchInput = document.getElementById("searchInput");
+      const connText = document.getElementById("connText");
+      const connDot = document.getElementById("connDot");
+      const clearBtn = document.getElementById("clearBtn");
+
+      function loadKnownUsers() {
+        try {
+          const raw = localStorage.getItem(knownKey);
+          const items = JSON.parse(raw || "[]");
+          if (Array.isArray(items)) {
+            items.forEach((name) => {
+              if (typeof name === "string" && name.trim()) {
+                knownUsers.set(name.trim(), true);
+              }
+            });
+          }
+        } catch {
+          // no-op
+        }
+      }
+
+      function saveKnownUsers() {
+        try {
+          localStorage.setItem(
+            knownKey,
+            JSON.stringify(Array.from(knownUsers.keys()))
+          );
+        } catch {
+          // no-op
+        }
+      }
+
+      socket.on("connect", () => {
+        myId = socket.id;
+        socket.emit("join", username);
+        setConnectionStatus("Online", "#4ade80");
+      });
+
+      socket.on("disconnect", () => {
+        setConnectionStatus("Disconnected", "#f97316");
+      });
+
+      socket.io.on("reconnect_attempt", () => {
+        setConnectionStatus("Reconnecting...", "#fbbf24");
+      });
+
+      socket.on("connect_error", () => {
+        setConnectionStatus("Connection error", "#ef4444");
+      });
+
+      socket.on("user-list", (users) => {
+        const prevOnline = new Set(onlineNames);
+        usersDiv.innerHTML = "";
+        userNodes.clear();
+
+        const savedPeer = localStorage.getItem(`${lastPeerKey}:${username}`);
+        let autoSelectName = null;
+        const onlineByName = new Map();
+
+        Object.entries(users).forEach(([id, name]) => {
+          if (id === myId) return;
+          const cleanName = String(name || "").trim();
+          if (!cleanName) return;
+          onlineByName.set(cleanName, id);
+          knownUsers.set(cleanName, true);
+        });
+
+        onlineNames = new Set(onlineByName.keys());
+        saveKnownUsers();
+
+        const allNames = Array.from(knownUsers.keys());
+        allNames.sort((a, b) => {
+          const aOnline = onlineByName.has(a);
+          const bOnline = onlineByName.has(b);
+          if (aOnline !== bOnline) return aOnline ? -1 : 1;
+          return a.localeCompare(b);
+        });
+
+        allNames.forEach((name) => {
+          const id = onlineByName.get(name) || null;
+          const online = !!id;
+
+          const item = document.createElement("div");
+          item.className = "user";
+          if (!online) item.classList.add("offline");
+
+          const meta = document.createElement("div");
+          meta.className = "user-meta";
+
+          const title = document.createElement("div");
+          title.className = "user-name";
+          title.innerText = name;
+
+          const sub = document.createElement("div");
+          sub.className = "user-sub";
+          sub.innerText = online
+            ? getPreviewText(name) || "Tap to view history"
+            : "Offline — tap to view history";
+
+          meta.appendChild(title);
+          meta.appendChild(sub);
+
+          const badge = document.createElement("div");
+          badge.className = "badge";
+          const unread = unreadCounts.get(name) || 0;
+          badge.innerText = String(unread);
+          if (unread > 0) {
+            badge.classList.add("show");
+          }
+
+          item.appendChild(meta);
+          item.appendChild(badge);
+
+          item.onclick = () => {
+            selectedUser = { id, name, online };
+            chatTitle.innerText = name;
+            chatStatus.innerText = online ? "Loading history..." : "Offline";
+            messagesDiv.innerHTML = "";
+            clearUnread(name);
+            setActiveUser(name);
+            if (online && id) {
+              socket.emit("load-history", { withId: id });
+            }
+            loadLocalHistory(name);
+            saveLastPeer(name);
+          };
+
+          usersDiv.appendChild(item);
+          userNodes.set(name, { item, badge, name, sub, id, online });
+
+          if (savedPeer && savedPeer === name) {
+            autoSelectName = name;
+          }
+        });
+
+        if (selectedUser && !userNodes.has(selectedUser.name)) {
+          selectedUser = null;
+          chatTitle.innerText = "Select a chat";
+          chatStatus.innerText = "No conversation yet";
+          messagesDiv.innerHTML =
+            '<div class="empty-state">Pick a chat to load history.</div>';
+        }
+
+        if (!selectedUser && autoSelectName) {
+          const node = userNodes.get(autoSelectName);
+          if (node) {
+            node.item.click();
+          }
+        }
+
+        prevOnline.forEach((name) => {
+          if (!onlineNames.has(name)) {
+            showPopup(`${name} disconnected`);
+            if (selectedUser && selectedUser.name === name) {
+              chatStatus.innerText = `${name} disconnected`;
+              addSystemMessage(`${name} disconnected`);
+            }
+          }
+        });
+
+      });
+
+      function setConnectionStatus(text, color) {
+        connText.innerText = text;
+        connDot.style.background = color;
+        connDot.style.boxShadow = `0 0 10px ${color}AA`;
+      }
+
+      function setActiveUser(name) {
+        userNodes.forEach(({ item }, userName) => {
+          item.classList.toggle("active", userName === name);
+        });
+      }
+
+      function clearUnread(name) {
+        unreadCounts.set(name, 0);
+        const node = userNodes.get(name);
+        if (node) {
+          node.badge.classList.remove("show");
+          node.badge.innerText = "0";
+        }
+      }
+
+      function incrementUnread(name) {
+        const next = (unreadCounts.get(name) || 0) + 1;
+        unreadCounts.set(name, next);
+        const node = userNodes.get(name);
+        if (node) {
+          node.badge.classList.add("show");
+          node.badge.innerText = String(next);
+        }
+      }
+
+      function sendMessage() {
+        if (!selectedUser) {
+          showPopup("Select a chat first.");
+          return;
+        }
+        if (!selectedUser.online || !selectedUser.id) {
+          showPopup("User is offline.");
+          return;
+        }
+
+        const msg = msgInput.value.trim();
+        if (!msg) return;
+
+        const ts = Date.now();
+        addMessage(msg, true, ts);
+        storeLocalMessage(selectedUser.name, {
+          from: "me",
+          message: msg,
+          ts,
+        });
+        setPreviewText(selectedUser.name, msg, "me");
+
+        chatStatus.innerText = `Sending to ${selectedUser.name}...`;
+        let acked = false;
+
+        socket.emit(
+          "private-message",
+          {
+            to: selectedUser.id,
+            message: msg,
+          },
+          (ack) => {
+            acked = true;
+            if (!ack || !ack.ok) {
+              chatStatus.innerText = "Send failed";
+              showPopup("Send failed. Check connection.");
+              return;
+            }
+            chatStatus.innerText = `Delivered to ${selectedUser.name}`;
+          }
+        );
+
+        setTimeout(() => {
+          if (!acked) {
+            chatStatus.innerText = "Send pending...";
+          }
+        }, 1200);
+
+        msgInput.value = "";
+        msgInput.focus();
+      }
+
+      msgInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          sendMessage();
+        }
+      });
+
+      msgInput.addEventListener("input", () => {
+        try {
+          sessionStorage.setItem(draftKey, msgInput.value);
+        } catch {
+          // no-op
+        }
+      });
+
+      function addMessage(msg, isMe, ts) {
+        const div = document.createElement("div");
+        div.className = "message";
+        if (isMe) div.classList.add("me");
+
+        const body = document.createElement("div");
+        body.innerText = msg;
+
+        const time = document.createElement("div");
+        time.className = "time";
+        time.innerText = new Date(ts).toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+
+        div.appendChild(body);
+        div.appendChild(time);
+        messagesDiv.appendChild(div);
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+      }
+
+      function addSystemMessage(text) {
+        const div = document.createElement("div");
+        div.className = "message";
+        div.style.background = "#fef3c7";
+        div.style.color = "#92400e";
+        div.style.margin = "0 auto 12px";
+        div.style.textAlign = "center";
+        div.style.maxWidth = "85%";
+
+        const body = document.createElement("div");
+        body.innerText = text;
+        div.appendChild(body);
+
+        messagesDiv.appendChild(div);
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+      }
+
+      socket.on("history", (data) => {
+        if (!selectedUser || !selectedUser.id || data.withId !== selectedUser.id)
+          return;
+        messagesDiv.innerHTML = "";
+
+        if (!data.messages.length) {
+          const localItems = readLocalHistory(selectedUser.name);
+          if (localItems.length) {
+            localItems.forEach((item) => {
+              addMessage(item.message, item.from === "me", item.ts);
+            });
+            chatStatus.innerText = "Loaded from this device";
+            return;
+          }
+          messagesDiv.innerHTML =
+            '<div class="empty-state">No messages yet. Say hi!</div>';
+          chatStatus.innerText = "No messages yet";
+          return;
+        }
+
+        replaceLocalHistory(
+          selectedUser.name,
+          data.messages.map((message) => ({
+            from: message.fromId === myId ? "me" : "them",
+            message: message.message,
+            ts: message.ts,
+          }))
+        );
+
+        data.messages.forEach((message) => {
+          const isMe = message.fromId === myId;
+          addMessage(message.message, isMe, message.ts);
+        });
+
+        chatStatus.innerText = `${data.messages.length} messages loaded`;
+      });
+
+      socket.on("receive-message", (data) => {
+        const isActive =
+          selectedUser && data.sender === selectedUser.name && !document.hidden;
+
+        if (isActive) {
+          addMessage(data.message, false, data.ts || Date.now());
+          chatStatus.innerText = "Active now";
+          if (selectedUser) {
+            storeLocalMessage(selectedUser.name, {
+              from: "them",
+              message: data.message,
+              ts: data.ts || Date.now(),
+            });
+            setPreviewText(selectedUser.name, data.message, "them");
+          }
+        } else {
+          incrementUnread(data.sender);
+          queueToast(`${data.sender}: ${data.message}`);
+          unseenCount += 1;
+          updateTitleBadge();
+
+          storeLocalMessage(data.sender, {
+            from: "them",
+            message: data.message,
+            ts: data.ts || Date.now(),
+          });
+          setPreviewText(data.sender, data.message, "them");
+        }
+      });
+
+      function showPopup(text) {
+        const toast = document.createElement("div");
+        toast.className = "toast";
+        toast.innerText = text;
+        toastStack.appendChild(toast);
+
+        setTimeout(() => {
+          toast.remove();
+        }, 3200);
+      }
+
+      function queueToast(text) {
+        if (!document.hidden) {
+          showPopup(text);
+          return;
+        }
+        pendingToasts.push(text);
+      }
+
+      function flushToasts() {
+        if (!pendingToasts.length) return;
+        const batch = pendingToasts.splice(0, pendingToasts.length);
+        batch.forEach((text) => showPopup(text));
+      }
+
+      function updateTitleBadge() {
+        const baseTitle = "Chat App";
+        document.title =
+          unseenCount > 0 ? `(${unseenCount}) ${baseTitle}` : baseTitle;
+      }
+
+      searchInput.addEventListener("input", (event) => {
+        const value = event.target.value.trim().toLowerCase();
+        userNodes.forEach(({ item, name }) => {
+          item.style.display = name.toLowerCase().includes(value)
+            ? "flex"
+            : "none";
+        });
+      });
+
+      function saveLastPeer(peerName) {
+        if (!peerName) return;
+        localStorage.setItem(`${lastPeerKey}:${username}`, peerName);
+      }
+
+      function previewKey(peerName) {
+        return `${storagePrefix}preview:${username}:${peerName}`;
+      }
+
+      function getPreviewText(peerName) {
+        const raw = localStorage.getItem(previewKey(peerName));
+        if (!raw) return "";
+        try {
+          const data = JSON.parse(raw);
+          if (!data || !data.message) return "";
+          const prefix = data.from === "me" ? "You: " : "";
+          return `${prefix}${data.message}`.slice(0, 44);
+        } catch {
+          return "";
+        }
+      }
+
+      function setPreviewText(peerName, message, from) {
+        if (!peerName || !message) return;
+        const payload = { message, from, ts: Date.now() };
+        localStorage.setItem(previewKey(peerName), JSON.stringify(payload));
+        const node = Array.from(userNodes.values()).find(
+          (n) => n.name === peerName
+        );
+        if (node && node.sub) {
+          node.sub.innerText = getPreviewText(peerName) || "Tap to view history";
+        }
+      }
+
+      function storageKey(peerName) {
+        return `${storagePrefix}history:${username}:${peerName}`;
+      }
+
+      function clearLocalHistory(peerName) {
+        if (!peerName) return;
+        localStorage.removeItem(storageKey(peerName));
+        localStorage.removeItem(previewKey(peerName));
+        const node = Array.from(userNodes.values()).find(
+          (n) => n.name === peerName
+        );
+        if (node && node.sub) {
+          node.sub.innerText = "Tap to view history";
+        }
+      }
+
+      function readLocalHistory(peerName) {
+        if (!peerName) return [];
+        const key = storageKey(peerName);
+        const raw = localStorage.getItem(key);
+        if (!raw) return [];
+        try {
+          const items = JSON.parse(raw);
+          return Array.isArray(items) ? items : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function loadLocalHistory(peerName) {
+        const items = readLocalHistory(peerName);
+        if (!items.length) return 0;
+        messagesDiv.innerHTML = "";
+        items.forEach((item) => {
+          addMessage(item.message, item.from === "me", item.ts);
+        });
+        chatStatus.innerText = `${items.length} messages loaded`;
+        return items.length;
+      }
+
+      function storeLocalMessage(peerName, item) {
+        if (!peerName) return;
+        const key = storageKey(peerName);
+        let items = [];
+        try {
+          items = JSON.parse(localStorage.getItem(key)) || [];
+        } catch {
+          items = [];
+        }
+        items.push(item);
+        if (items.length > 300) {
+          items = items.slice(items.length - 300);
+        }
+        localStorage.setItem(key, JSON.stringify(items));
+      }
+
+      function replaceLocalHistory(peerName, items) {
+        if (!peerName) return;
+        const key = storageKey(peerName);
+        const trimmed = items.slice(-300);
+        localStorage.setItem(key, JSON.stringify(trimmed));
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) {
+          flushToasts();
+          unseenCount = 0;
+          updateTitleBadge();
+        }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        if (!selectedUser) {
+          showPopup("Select a chat to clear.");
+          return;
+        }
+        clearLocalHistory(selectedUser.name);
+        messagesDiv.innerHTML =
+          '<div class="empty-state">Chat cleared.</div>';
+        chatStatus.innerText = "Chat cleared";
+        clearUnread(selectedUser.name);
+      });
+
+      (function restoreDraft() {
+        try {
+          const draft = sessionStorage.getItem(draftKey);
+          if (draft) {
+            msgInput.value = draft;
+          }
+        } catch {
+          // no-op
+        }
+      })();
+
+      loadKnownUsers();
+    </script>
+  </body>
+</html>
